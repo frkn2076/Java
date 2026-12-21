@@ -102,12 +102,12 @@ public class FibonacciHeap {
         }
         // change all children's parent to null//
         if (this.min.child != null) { // min has a child
-            HeapNode child = this.min.child;
-            HeapNode tmpChild = child;
-            child.parent = null;
-            while (child.next != tmpChild) {
-                child = child.next;
-                child.parent = null;
+            HeapNode currentChild = this.min.child;
+            HeapNode firstChild = currentChild;
+            currentChild.parent = null;
+            while (currentChild.next != firstChild) {
+                currentChild = currentChild.next;
+                currentChild.parent = null;
             }
         }
         // delete the node//
