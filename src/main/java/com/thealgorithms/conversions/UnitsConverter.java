@@ -56,53 +56,53 @@ public final class UnitsConverter {
     }
 
     private static Map<Pair<String, String>, AffineConverter> addInversions(final Map<Pair<String, String>, AffineConverter> knownConversions) {
-        Map<Pair<String, String>, AffineConverter> res = new HashMap<Pair<String, String>, AffineConverter>();
-        for (final var curConversion : knownConversions.entrySet()) {
-            final var inputUnit = curConversion.getKey().getKey();
-            final var outputUnit = curConversion.getKey().getValue();
-            putIfNeeded(res, inputUnit, outputUnit, curConversion.getValue());
-            putIfNeeded(res, outputUnit, inputUnit, curConversion.getValue().invert());
+        Map<Pair<String, String>, AffineConverter> conversionsWithInverses = new HashMap<Pair<String, String>, AffineConverter>();
+        for (final var conversionEntry : knownConversions.entrySet()) {
+            final var inputUnit = conversionEntry.getKey().getKey();
+            final var outputUnit = conversionEntry.getKey().getValue();
+            putIfNeeded(conversionsWithInverses, inputUnit, outputUnit, conversionEntry.getValue());
+            putIfNeeded(conversionsWithInverses, outputUnit, inputUnit, conversionEntry.getValue().invert());
         }
-        return res;
+        return conversionsWithInverses;
     }
 
     private static Map<Pair<String, String>, AffineConverter> addCompositions(final Map<Pair<String, String>, AffineConverter> knownConversions) {
-        Map<Pair<String, String>, AffineConverter> res = new HashMap<Pair<String, String>, AffineConverter>();
+        Map<Pair<String, String>, AffineConverter> conversionsWithCompositions = new HashMap<Pair<String, String>, AffineConverter>();
         for (final var first : knownConversions.entrySet()) {
             final var firstKey = first.getKey();
-            putIfNeeded(res, firstKey.getKey(), firstKey.getValue(), first.getValue());
+            putIfNeeded(conversionsWithCompositions, firstKey.getKey(), firstKey.getValue(), first.getValue());
             for (final var second : knownConversions.entrySet()) {
                 final var secondKey = second.getKey();
                 if (firstKey.getValue().equals(secondKey.getKey())) {
                     final var newConversion = second.getValue().compose(first.getValue());
-                    putIfNeeded(res, firstKey.getKey(), secondKey.getValue(), newConversion);
+                    putIfNeeded(conversionsWithCompositions, firstKey.getKey(), secondKey.getValue(), newConversion);
                 }
             }
         }
-        return res;
+        return conversionsWithCompositions;
     }
 
     private static Map<Pair<String, String>, AffineConverter> addAll(final Map<Pair<String, String>, AffineConverter> knownConversions) {
-        final var res = addInversions(knownConversions);
-        return addCompositions(res);
+        final var conversionsWithInverses = addInversions(knownConversions);
+        return addCompositions(conversionsWithInverses);
     }
 
     private static Map<Pair<String, String>, AffineConverter> computeAllConversions(final Map<Pair<String, String>, AffineConverter> basicConversions) {
-        var tmp = basicConversions;
-        var res = addAll(tmp);
-        while (res.size() != tmp.size()) {
-            tmp = res;
-            res = addAll(tmp);
+        var previousConversions = basicConversions;
+        var expandedConversions = addAll(previousConversions);
+        while (expandedConversions.size() != previousConversions.size()) {
+            previousConversions = expandedConversions;
+            expandedConversions = addAll(previousConversions);
         }
-        return res;
+        return expandedConversions;
     }
 
     private static Set<String> extractUnits(final Map<Pair<String, String>, AffineConverter> conversions) {
-        Set<String> res = new HashSet<>();
+        Set<String> sourceUnits = new HashSet<>();
         for (final var conversion : conversions.entrySet()) {
-            res.add(conversion.getKey().getKey());
+            sourceUnits.add(conversion.getKey().getKey());
         }
-        return res;
+        return sourceUnits;
     }
 
     /**

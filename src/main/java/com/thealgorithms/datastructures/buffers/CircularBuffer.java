@@ -125,9 +125,9 @@ public class CircularBuffer<Item> {
          * @return The current pointer value before incrementing.
          */
         public int getAndIncrement() {
-            int tmp = pointer;
+            int previousIndex = pointer;
             pointer = (pointer + 1) % max;
-            return tmp;
+            return previousIndex;
         }
     }
 }

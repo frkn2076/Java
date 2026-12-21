@@ -111,11 +111,11 @@ public class LinearProbingHashMap<Key extends Comparable<Key>, Value> extends Ma
         while (keys[i] != null) {
             // Save the key and value for rehashing
             Key keyToRehash = keys[i];
-            Value valToRehash = values[i];
+            Value valueToRehash = values[i];
             keys[i] = null;
             values[i] = null;
             size--;
-            put(keyToRehash, valToRehash);
+            put(keyToRehash, valueToRehash);
             i = increment(i);
         }
 
@@ -155,15 +155,15 @@ public class LinearProbingHashMap<Key extends Comparable<Key>, Value> extends Ma
     }
 
     private void resize(int newSize) {
-        LinearProbingHashMap<Key, Value> tmp = new LinearProbingHashMap<>(newSize);
+        LinearProbingHashMap<Key, Value> resizedMap = new LinearProbingHashMap<>(newSize);
         for (int i = 0; i < hsize; i++) {
             if (keys[i] != null) {
-                tmp.put(keys[i], values[i]);
+                resizedMap.put(keys[i], values[i]);
             }
         }
 
-        this.keys = tmp.keys;
-        this.values = tmp.values;
+        this.keys = resizedMap.keys;
+        this.values = resizedMap.values;
         this.hsize = newSize;
     }
 }
